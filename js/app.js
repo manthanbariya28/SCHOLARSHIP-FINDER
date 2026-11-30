@@ -327,7 +327,14 @@
    * Apply Quick Preset Filter
    */
   function applyPreset(preset) {
+    // Preserve any active search text so a preset chip doesn't wipe an ongoing search
+    const preservedSearch = state.filters.search;
+    const preservedSearchInput = DOM.heroSearchInput.value;
     resetAllFilters(false);
+    // Restore search after reset
+    state.filters.search = preservedSearch;
+    DOM.heroSearchInput.value = preservedSearchInput;
+    if (preservedSearch) DOM.clearSearchBtn.classList.remove('hidden');
     switch (preset) {
       case 'female':
         state.filters.gender = 'female';
@@ -419,10 +426,13 @@
       result = result.filter(s => {
         const nameMatch = (s.name || '').toLowerCase().includes(q);
         const providerMatch = (s.provider || '').toLowerCase().includes(q);
+        const idMatch = (s.id || '').toLowerCase().includes(q);
         const coursesMatch = (s.courses || []).some(c => c.toLowerCase().includes(q));
+        const levelMatch = (s.level || []).some(l => l.toLowerCase().includes(q));
         const marksNoteMatch = (s.marks_note || '').toLowerCase().includes(q);
         const specialMatch = (s.special || '').toLowerCase().includes(q);
-        return nameMatch || providerMatch || coursesMatch || marksNoteMatch || specialMatch;
+        const amountMatch = (s.amount_text || '').toLowerCase().includes(q);
+        return nameMatch || providerMatch || idMatch || coursesMatch || levelMatch || marksNoteMatch || specialMatch || amountMatch;
       });
     }
 
